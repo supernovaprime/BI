@@ -1,0 +1,8 @@
+figure,filename,description
+Figure 1,fig1_actual_vs_predicted.png,"Actual, Linear Regression, and Random Forest inflation over the test period."
+Figure 2,fig2_rf_feature_importance.png,Random Forest impurity and test permutation importance.
+Figure 3,fig3_correlation_heatmap.png,Pairwise correlations among the target and lagged features.
+Figure 4,fig4_lr_residuals.png,Linear Regression residuals vs predicted inflation in the test period.
+Figure 5,fig5_context_trends.png,"Inflation, policy rate, and USD/GHS over 2021–2025."
+Figure 6,fig6_lagged_scatter.png,"Inflation vs lagged policy rate and USD/GHS, split into train and test."
+Figure 7,fig7_test_error.png,"Test MAE and RMSE for persistence, Linear Regression, and Random Forest."

@@ -1,0 +1,9 @@
+model,notes,r2_train,mae_train,rmse_train,r2_test,mae_test,rmse_test,mape_test_pct,max_abs_error_test,cv_mae_mean,cv_mae_std
+linear_regression,Primary linear model; level target,0.967913,1.775236,2.580013,0.720429,2.683560,3.328112,20.487930,6.876258,5.456208,2.169056
+random_forest_default,"Primary non-linear benchmark; level target, default settings",0.989395,1.039606,1.483227,-0.611595,6.079292,7.990616,58.448524,17.098000,8.347833,2.275634
+random_forest_shallow,Shallow-depth sensitivity variant; level target,0.975802,1.659683,2.240497,-0.639613,6.286823,8.059776,59.449248,17.221540,9.163629,4.110176
+random_forest_cv_tuned,CV-tuned sensitivity variant; level target,0.990505,0.976455,1.403479,-1.238380,7.850458,9.417145,69.808188,18.950000,8.190000,2.378931
+random_forest_anchored_default,"Persistence-anchored RF; residual target, default settings",0.995407,0.627424,0.976067,0.863349,1.874583,2.326794,11.059282,5.736000,4.707000,2.369367
+random_forest_anchored_cv_tuned,"Persistence-anchored RF; residual target, CV-tuned",0.977888,1.389625,2.141763,0.909248,1.489126,1.896184,9.279308,4.887285,3.707115,1.754347
+persistence,Naive benchmark: predict last month's inflation,0.945063,2.427273,3.375895,0.932314,1.266667,1.637580,8.972972,4.800000,3.055556,0.558824
+train_mean,Naive benchmark: predict training-set mean,0.000000,12.784573,14.403059,-2.206932,9.350758,11.271902,84.078826,22.709091,18.714051,7.502349

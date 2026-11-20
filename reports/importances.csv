@@ -1,0 +1,5 @@
+feature,importance_impurity,permutation_mae_train_mean,permutation_mae_train_std,permutation_mae_test_mean,permutation_mae_test_std
+inflation_lag1,0.684184,9.608611,1.357664,0.266931,0.151292
+usd_ghs_lag3,0.173940,2.196264,0.354199,-0.000731,0.005418
+usd_ghs_lag1,0.087095,1.830182,0.254620,0.008540,0.006728
+policy_rate_lag1,0.054780,0.878227,0.148064,0.023669,0.012135

@@ -1,0 +1,9 @@
+timestamp_utc,source,url,status,rows,note
+2026-11-20T15:09:29.509530+00:00,statsgh,https://www.statsgh.com/api/data/policy-rate?format=csv,200,132,policy_rate
+2026-11-20T15:09:31.351678+00:00,statsgh,https://www.statsgh.com/api/data/cpi-inflation-annual?format=csv,200,113,cpi_inflation_annual
+2026-11-20T15:09:32.785878+00:00,statsgh,https://www.statsgh.com/api/data/cpi-inflation-monthly?format=csv,200,0,cpi_inflation_monthly_api
+2026-11-20T15:09:34.019738+00:00,statsgh_cpi_tracker,https://www.statsgh.com/trackers/cpi,200,page,tracker HTML
+2026-11-20T15:09:34.027893+00:00,statsgh_cpi_tracker,https://www.statsgh.com/trackers/cpi,200,318,extracted monthly CPI rows
+2026-11-20T15:09:40.013756+00:00,bog_historical_fx,https://www.bog.gov.gh/treasury-and-the-markets/historical-interbank-fx-rates/,200,page,nonce source page
+2026-11-20T15:09:40.942631+00:00,bog_historical_fx,https://www.bog.gov.gh/wp-admin/admin-ajax.php?action=get_wdtable&table_id=40,200,json,table_id=40; date=01 Jan 2021 - 31 Dec 2025; pair=USDGHS
+2026-11-20T15:09:40.961327+00:00,bog_historical_fx,https://www.bog.gov.gh/wp-admin/admin-ajax.php?action=get_wdtable&table_id=40,200,1458,parsed USDGHS CSV

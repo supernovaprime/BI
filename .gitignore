@@ -1,0 +1,85 @@
+# ---------------------------------------------------------------------------
+# Python / environment
+# ---------------------------------------------------------------------------
+.venv/
+.venv-*/
+venv/
+env/
+ENV/
+*.egg-info/
+build/
+dist/
+.eggs/
+
+# Python bytecode / caches
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+
+# Test / coverage caches
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+
+# ---------------------------------------------------------------------------
+# Jupyter
+# ---------------------------------------------------------------------------
+.ipynb_checkpoints/
+*/.ipynb_checkpoints/
+
+# ---------------------------------------------------------------------------
+# Data (keep directory placeholders; never commit raw/processed data)
+# ---------------------------------------------------------------------------
+data/raw/*
+data/interim/*
+data/processed/*
+!data/raw/.gitkeep
+!data/interim/.gitkeep
+!data/processed/.gitkeep
+
+# ---------------------------------------------------------------------------
+# Model artefacts (keep directory placeholder; ignore binaries)
+# ---------------------------------------------------------------------------
+models/*
+!models/.gitkeep
+*.pkl
+*.joblib
+*.h5
+*.onnx
+
+# ---------------------------------------------------------------------------
+# Secrets / local configuration
+# ---------------------------------------------------------------------------
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+credentials.json
+secrets.json
+
+# ---------------------------------------------------------------------------
+# Logs / temporary files
+# ---------------------------------------------------------------------------
+*.log
+*.tmp
+*.temp
+*.out
+*.err
+
+# ---------------------------------------------------------------------------
+# OS / editor noise
+# ---------------------------------------------------------------------------
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp
+*.swo
+*~

@@ -1,0 +1,4 @@
+model,notes,r2_train,mae_train,rmse_train,r2_test,mae_test,rmse_test,mae_gap_train_minus_test,cv_mae_mean,cv_mae_std
+linear_regression,Primary linear model; level target,0.967913,1.775236,2.580013,0.720429,2.683560,3.328112,-0.908325,5.456208,2.169056
+random_forest_default,"Primary non-linear benchmark; level target, default settings",0.989395,1.039606,1.483227,-0.611595,6.079292,7.990616,-5.039686,8.347833,2.275634
+persistence,Naive benchmark: predict last month's inflation,0.945063,2.427273,3.375895,0.932314,1.266667,1.637580,1.160606,3.055556,0.558824

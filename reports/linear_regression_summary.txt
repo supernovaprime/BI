@@ -1,0 +1,28 @@
+                            OLS Regression Results                            
+==============================================================================
+Dep. Variable:          inflation_yoy   R-squared:                       0.968
+Model:                            OLS   Adj. R-squared:                  0.963
+Method:                 Least Squares   F-statistic:                     211.2
+Date:                Fri, 20 Nov 2026   Prob (F-statistic):           1.78e-20
+Time:                        15:55:39   Log-Likelihood:                -78.102
+No. Observations:                  33   AIC:                             166.2
+Df Residuals:                      28   BIC:                             173.7
+Df Model:                           4                                         
+Covariance Type:            nonrobust                                         
+====================================================================================
+                       coef    std err          t      P>|t|      [0.025      0.975]
+------------------------------------------------------------------------------------
+const                5.2736      2.575      2.048      0.050      -0.001      10.548
+policy_rate_lag1    -0.8575      0.498     -1.721      0.096      -1.878       0.163
+usd_ghs_lag1         1.6760      0.907      1.847      0.075      -0.182       3.534
+usd_ghs_lag3        -0.5727      0.801     -0.715      0.481      -2.214       1.069
+inflation_lag1       1.1428      0.076     15.052      0.000       0.987       1.298
+==============================================================================
+Omnibus:                       13.099   Durbin-Watson:                   1.752
+Prob(Omnibus):                  0.001   Jarque-Bera (JB):               16.401
+Skew:                          -1.020   Prob(JB):                     0.000275
+Kurtosis:                       5.787   Cond. No.                         221.
+==============================================================================
+
+Notes:
+[1] Standard Errors assume that the covariance matrix of the errors is correctly specified.
