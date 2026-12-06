@@ -1,7 +1,7 @@
 # Ghana Macro-Financial Transmission BI Dashboard — ROADMAP
 
 **Version:** 2.0 (verbose, gap-complete scaffold)  
-**Status:** Phases 0–5 complete; Phase 6 (report/demo/defense) next  
+**Status:** Phases 0–5A complete; Phase 5B backend complete and tested, with the React/TypeScript frontend intentionally deferred to the final implementation step; Phase 6 (report/demo/defense) follows.  
 **Sources of truth:** `Project_Documentation.odt` (project charter) + `GUIDELINES.md` (implementation guide) + this roadmap (execution plan)  
 **Target project folder:** repository root `BI/BI` (environment + source docs already live here)  
 **Governing rule:** Do not skip phases. Do not build a downstream artefact before the phase that supplies its input. Every phase ends at a **gate**; do not cross the gate until all exit criteria are met and recorded.
@@ -121,8 +121,11 @@ Project-level acceptance:
 | D14 | Report | `reports/final_report.pdf` (or docx) | Phase 6 | full argument |
 | D15 | Demo video | `reports/demo_video.mp4` | Phase 6 | reproducibility proof |
 | D16 | Defense slides | `reports/defense_slides.pdf` | Phase 6 | communication |
-| D17 | Tests | `tests/test_*.py` | Phases 1–2 | engineering maturity |
+| D17 | Tests | `tests/test_*.py`, `backend/tests/*` | Phases 1–5B | engineering maturity |
 | D18 | README | `README.md` | Phase 0 | usability |
+| D19 | Model-serving API | `backend/main.py` + `backend/*.py` | Phase 5B | backend/integration |
+| D20 | React/TypeScript SPA | `frontend/` | Phase 5B | interactive frontend |
+| D21 | API contract and frontend build checks | `backend/tests/`, `frontend` build | Phase 5B | integration discipline |
 
 ---
 
@@ -134,8 +137,10 @@ Phase 0 (env + scaffold)
           └─> Phase 2 (monthly alignment + lags + cleaned_data.csv)
                  └─> Phase 3 (chronological split + 2 models + metrics/predictions)
                         ├─> Phase 4 (figures + narrative)
-                        │      └─> Phase 5 (optional dashboard; needs D8+D10+D11)
-                        └─> Phase 6 (report + video + slides; needs Phase 4)
+                        │      ├─> Phase 5A (Streamlit prototype; optional)
+                        │      ├─> Phase 5B (React/TS + FastAPI target; needs 5B.0 gate)
+                        │      └─> Phase 6 (report/demo/slides; needs Phase 4)
+                        └─> Phase 6 may start after Phase 4; Phase 5B never blocks the report.
 ```
 
 **Hard dependency rules:**
@@ -143,7 +148,8 @@ Phase 0 (env + scaffold)
 - No modelling before `cleaned_data.csv` passes validation (Phase 2 gate).
 - No figures before `predictions.csv` exists (Phase 3 gate).
 - No report claims before figures + metrics exist.
-- Dashboard (Phase 5) never blocks Phase 6.
+- Phase 5A and Phase 5B never block Phase 6; Phase 6 incorporates whichever UI is ready.
+- No Phase 5B code before the 5B.0 contract/artefact gate is signed off.
 
 ---
 
@@ -526,11 +532,13 @@ For each figure write, in the report: **what it shows → why it looks that way 
 
 ---
 
-## 11. Phase 5 — Optional Interactive Dashboard (Week 10)
+## 11. Phase 5 — Interactive Dashboard (Week 10+)
 
-**Purpose:** Demonstrate delivery of an interactive BI artefact — only if it does not threaten the report timeline.
+**Purpose:** Demonstrate delivery of an interactive BI artefact. Phase 5A (Streamlit) is a completed prototype; Phase 5B is the target React/TypeScript + FastAPI implementation.
 
-**Inputs:** `cleaned_data.csv`, metrics table, feature-importance data.
+**Inputs:** `cleaned_data.csv`, metrics table, feature-importance data, saved models, API metadata.
+
+### 11.1 Streamlit prototype (Phase 5A) — completed
 
 **Tasks**
 - [x] Choose Panel or Streamlit (pick one; justify briefly). — Streamlit 1.67.0; see Phase 5 report.
@@ -563,6 +571,139 @@ For each figure write, in the report: **what it shows → why it looks that way 
 
 **Effort:** ≤1 week, optional.
 
+### 11.2 Phase 5B — React/TypeScript frontend + FastAPI model service (target)
+
+**Purpose:** Add a React/TypeScript single-page app backed by a thin FastAPI service that loads the saved models. A non-technical user adjusts three inputs and compares persistence, Linear Regression, and Random Forest side by side.
+
+**Non-negotiables**
+- No LLM, chatbot, or natural-language input anywhere in the system.
+- No new models, retraining, refitting, or new algorithms. Load the existing saved artefacts.
+- No invented data or placeholder artefacts. If a required file is missing, stop and ask.
+- No silent feature defaults. If the metadata-defined feature vector cannot be built exactly, return a clear 422 error.
+- Feature order must be read from `model_metadata.json`, not hardcoded.
+- TypeScript strict mode; no `any` in prediction response types.
+- Plain CSS or CSS modules only; no Tailwind/Material UI/etc.
+- CORS for `http://localhost:5173` and `http://localhost:3000`.
+- `.env.example` with `VITE_API_BASE_URL=http://localhost:8000`.
+- No authentication, database, or external API calls at request time.
+
+**Expected artefact inventory — pre-code gate**
+
+| Brief expects | Current repository | Status |
+|---|---|---|
+| `models/lr_model.joblib` | `models/linear_regression.joblib` | Name differs |
+| `models/rf_model.joblib` | `models/random_forest.joblib` | Name differs |
+| `models/model_metadata.json` | exists and is enriched | Ready |
+| `models/recent_fx.json` | generated from verified data | Ready |
+| `frontend/public/historical_inflation.json` | not created yet | Deferred until the frontend scaffold is agreed |
+
+**Feature-contract warning (blocking).** The brief lists five features
+`[policy_rate, usd_ghs, usd_ghs_lag1, usd_ghs_lag3, inflation_lag1]`. The saved
+models were trained on four lag-only features
+`[policy_rate_lag1, usd_ghs_lag1, usd_ghs_lag3, inflation_lag1]`. Do not
+retrain or silently substitute features. The exact mapping must be agreed
+before any Phase 5B code is written.
+
+**Chosen resolution (confirmed 2026-12-06):** keep the saved four-feature
+models and expose three user controls, with an explicit metadata-driven
+mapping:
+
+| UI control | Model feature | Source |
+|---|---|---|
+| Policy rate | `policy_rate_lag1` | request value (current month) |
+| USD/GHS | `usd_ghs_lag1` | request value (current month) |
+| — | `usd_ghs_lag3` | `recent_fx.json` value at `T-2` |
+| Last month's inflation | `inflation_lag1` | request value |
+
+This preserves the “no retraining” rule and the three-control UI. The
+alternative — retraining a five-feature model — is rejected unless the user
+explicitly authorises a Phase 3 rerun and re-evaluation.
+
+#### 11.2.1 Phase 5B.0 — Contract reconciliation and artefact gate (blocking)
+
+Before writing any Phase 5B code:
+- [x] Confirm the expected artefact files and record which exist, which are missing, and which need canonical aliases.
+- [x] Print the feature order from `model_metadata.json` and record it; do not hardcode order in the backend. — actual order confirmed: `policy_rate_lag1`, `usd_ghs_lag1`, `usd_ghs_lag3`, `inflation_lag1`.
+- [x] Resolve the four-feature vs five-feature contract and record the decision. — adapt to existing four-feature models.
+- [x] Add test metrics, train/test dates, feature min/max, and the explicit input-to-feature mapping to the API metadata without retraining. — done by `backend/prepare_artefacts.py`.
+- [ ] Confirm `models/recent_fx.json` (last four monthly USD/GHS values, most recent last) and `frontend/public/historical_inflation.json` (`[{date, value}]`) are real data, not placeholders. — `models/recent_fx.json` is generated; the frontend JSON is deferred until the frontend scaffold is agreed.
+- [x] Decide whether to create canonical `lr_model.joblib` / `rf_model.joblib` aliases or make the loader accept both names. — loader accepts both names.
+- [x] Record the decision in `reports/decision_log.md`.
+- [x] **User confirmed the three blocking choices on 2026-12-06; Phase 5B code may proceed.**
+
+If `model_metadata.json` is missing or malformed, the backend must fail at
+startup with a clear message; it must not infer feature order or fill values.
+
+#### 11.2.2 Phase 5B.1 — FastAPI backend
+
+Deliverables, in this order:
+- `backend/schemas.py` — Pydantic request/response models; no `Any` in the prediction response.
+- `backend/model_loader.py` — loads `lr_model.joblib`, `rf_model.joblib`, `model_metadata.json`, `recent_fx.json`; validates feature order; builds the feature vector; raises explicit errors for missing artefacts or features.
+- `backend/main.py` — `GET /health`, `GET /metadata`, `POST /predict`; CORS; warning generation from metadata min/max.
+- `backend/requirements.txt` — FastAPI, uvicorn, joblib, numpy/pandas as needed.
+- `backend/README.md` — `uvicorn main:app --reload`.
+
+API contract:
+- Request: `{ "policy_rate": float, "usd_ghs": float, "inflation_lag1": float }`.
+- Response: `{ "persistence": float, "linear_regression": float, "random_forest": float, "input_warnings": [string] }`.
+- `input_warnings` names the feature and the training range when an input is outside min/max.
+- Missing or unusable feature construction returns 422 with a clear message; never zero-fill.
+
+Backend checks:
+- [x] `/health` returns `{"status": "ok"}`.
+- [x] `/metadata` returns the enriched metadata exactly.
+- [x] `/predict` returns all three predictions.
+- [x] Out-of-range inputs produce warnings naming the feature and training range.
+- [x] Missing artefact/feature produces a clear 422 or startup failure.
+- [x] Feature order matches metadata.
+- [x] No retraining or external calls.
+
+**Backend implementation (2026-12-06):** `backend/schemas.py`, `backend/model_loader.py`, `backend/main.py`, `backend/prepare_artefacts.py`, `backend/requirements.txt`, `backend/README.md`, `backend/tests/test_api.py`, and `backend/tests/test_model_loader.py` are complete. Backend suite: 10 passed; full repository suite: 33 passed; live `/health`, `/metadata`, and `/predict` verified with uvicorn.
+
+#### 11.2.3 Phase 5B.2 — Frontend scaffold
+
+Detailed scaffold: `FRONTEND.md`. Palette and Tailwind code are supplied by the project owner; do not add palette values before that handoff.
+
+- `frontend/package.json` with only `react`, `react-dom`, `recharts`; dev deps `vite`, `typescript`, `@types/react`, `@types/react-dom`, `@vitejs/plugin-react`.
+- `frontend/tsconfig.json` with strict mode.
+- `frontend/vite.config.ts`, `frontend/index.html`, `frontend/.env.example`.
+- `frontend/src/types.ts` — `PredictionResponse`, `Metadata`, `Warning` types; no `any`.
+- `frontend/src/api.ts` — typed `getMetadata()` and `predict()` fetch wrappers.
+- `frontend/src/main.tsx`.
+
+#### 11.2.4 Phase 5B.3 — UI components and interaction
+
+Build in dependency order:
+- `ModelContextBanner.tsx` — exact model-context sentence from metadata.
+- `InputPanel.tsx` — policy-rate slider (metadata min/max, step 0.25), USD/GHS slider (step 0.05), last-month inflation number input (step 0.1, prefilled from metadata).
+- `PredictionCards.tsx` — Persistence / Linear Regression / Random Forest, two decimals.
+- `WarningBanner.tsx` — yellow banner listing each `input_warnings` string.
+- `HistoricalChart.tsx` — Recharts line of `historical_inflation.json`; three prediction points at the next month.
+- `InterpretationPanel.tsx` — exact interpretation text from the brief.
+- `App.tsx` + `styles.css` — layout, footer with exact source text.
+- Debounce predictions by ~300 ms; update on any control change.
+
+#### 11.2.5 Phase 5B.4 — Integration, docs, verification
+
+- [ ] `frontend/README.md` — `npm install && npm run dev`.
+- [ ] Root `README.md` — how to run backend + frontend together; state explicitly that no LLM or external AI service is used.
+- [ ] `npm run build` succeeds; TypeScript strict check passes.
+- [ ] Backend tests cover health, metadata, valid prediction, warnings, and 422 paths.
+- [ ] Manual integration check: sliders move, predictions update, chart renders, warnings appear outside training ranges, exact interpretation/footer text present.
+- [ ] Audit: no retraining, no invented data, no silent defaults, no LLM references.
+
+#### 11.2.6 Phase 5B definition of done
+
+- [ ] `uvicorn main:app --reload` starts; `/health`, `/metadata`, `/predict` behave as specified.
+- [ ] `npm run dev` starts; page loads; sliders work; predictions update; chart renders; warnings appear; interpretation and footer are verbatim.
+- [ ] Required files exist and contain real data; missing files were requested, not fabricated.
+- [ ] Feature order read from metadata; no silent defaults; no retraining.
+- [ ] No LLM, chatbot, or external AI service anywhere.
+
+**Deliverable order:** backend first, then frontend scaffold and components, then `frontend/README.md`, then root `README.md`.
+
+**Effort:** 1–2 weeks, optional; does not block the Phase 6 report.
+
 ---
 
 ## 12. Phase 6 — Documentation, Demo & Defense (Weeks 11–16)
@@ -590,9 +731,10 @@ Write in this exact section order, with these contents:
 - [ ] No claim without a supporting artefact.
 
 ### 12.2 Demo video (5 minutes)
-- [ ] Script: (0:00–0:30) problem + question; (0:30–2:00) terminal run pull→clean→train→evaluate; (2:00–4:00) walk through figures + metrics; (4:00–5:00) verdict + limitation.
-- [ ] Show actual terminal output (proof of reproducibility).
+- [ ] Script: (0:00–0:30) problem + question; (0:30–2:00) terminal run pull→clean→train→evaluate; (2:00–3:30) launch FastAPI + React frontend and change the three inputs; (3:30–4:30) walk through figures + metrics; (4:30–5:00) verdict + limitation.
+- [ ] Show actual terminal output (proof of reproducibility) and the live prediction cards/warnings.
 - [ ] Keep to 5 minutes; rehearse once before recording.
+- [ ] If Phase 5B is not completed, show the Streamlit prototype instead and state the scope decision.
 
 ### 12.3 Defense slides
 - [ ] Slide 1: title + one-sentence defense.
@@ -613,8 +755,9 @@ Write in this exact section order, with these contents:
 
 ### 12.5 Final housekeeping
 - [ ] `reports/model_comparison.csv`, figures, report, video, slides all in place.
-- [ ] README updated with final run instructions and licence/attribution.
-- [ ] Decision log and data source log complete.
+- [ ] README updated with final run instructions for the pipeline and for Phase 5B (if implemented).
+- [ ] `backend/` and `frontend/` run locally if Phase 5B is included; API contract and frontend build checks pass.
+- [ ] Decision log and data source log complete, including the 5B.0 contract decision.
 - [ ] Quality checklist (Section 23) fully ticked.
 - [ ] Submission checklist (Section 24) fully ticked.
 
@@ -713,7 +856,7 @@ Priorities: **P0 = blocking/core**, **P1 = required for full marks**, **P2 = enh
 | F-E12 | Figure manifest and narrative report | P1 | F-E1–E11 | Manifest CSV; captions and narratives recorded | Done |
 | F-E13 | Tests for evaluation artefacts and figures | P1 | F-E1–E12 | `tests/test_evaluate.py` passes; manifest and dpi verified | Done |
 
-### Epic F — Optional Dashboard (Phase 5)
+### Epic F — Streamlit Prototype (Phase 5A)
 | ID | Feature / Story | Pri | Depends | Acceptance criteria | Status |
 |---|---|---|---|---|---|
 | F-F1 | Tool selection + minimal app shell | P2 | F-E1–E3 | App launches locally | Done |
@@ -724,6 +867,18 @@ Priorities: **P0 = blocking/core**, **P1 = required for full marks**, **P2 = enh
 | F-F6 | Actual-vs-predicted view | P2 | F-F1 | Test predictions and errors visible | Done |
 | F-F7 | Dashboard tests and scope report | P2 | F-F1–F-F6 | `tests/test_dashboard.py` passes; report records scope | Done |
 
+### Epic H — React/TypeScript + FastAPI Dashboard (Phase 5B)
+| ID | Feature / Story | Pri | Depends | Acceptance criteria | Status |
+|---|---|---|---|---|---|
+| F-H1 | Contract reconciliation and artefact gate | P0 | F-E13 | Feature order/contract confirmed; metadata enriched; real data files confirmed | Done |
+| F-H2 | FastAPI skeleton and artefact loader | P0 | F-H1 | `/health` and `/metadata` work; loader validates artefact files | Done |
+| F-H3 | Prediction endpoint and warning logic | P0 | F-H1, F-H2 | Three predictions; range warnings; missing features return 422 | Done |
+| F-H4 | React/TypeScript scaffold with strict types | P0 | F-H1 | Vite app builds; typed API wrappers; no `any` | Pending |
+| F-H5 | Inputs, prediction cards, and debounce | P0 | F-H3, F-H4 | Three controls update cards within ~300 ms | Pending |
+| F-H6 | Historical chart, warnings, interpretation, footer | P0 | F-H5 | Chart renders; warnings appear; exact copy present | Pending |
+| F-H7 | Backend tests and frontend build checks | P1 | F-H2–F-H6 | API tests pass; `npm run build` passes | Pending |
+| F-H8 | Root/backend/frontend READMEs and no-LLM audit | P1 | F-H7 | Both services documented; no retraining/LLM/invented data | Pending |
+
 ### Epic G — Documentation & Delivery (Phase 6)
 | ID | Feature / Story | Pri | Depends | Acceptance criteria | Status |
 |---|---|---|---|---|---|
@@ -731,7 +886,7 @@ Priorities: **P0 = blocking/core**, **P1 = required for full marks**, **P2 = enh
 | F-G2 | Data quality subsection | P0 | F-C9 | Missing/aggregation/FX/outliers covered | Pending |
 | F-G3 | Reproducibility subsection | P1 | Phase 0–4 | Run order + requirements + seed documented | Pending |
 | F-G4 | References + licence/attribution | P0 | F-B8 | All sources cited; CC BY 4.0 noted | Pending |
-| F-G5 | Demo video (5 min) | P0 | Phase 4 | Shows terminal pipeline + figures | Pending |
+| F-G5 | Demo video (5 min) | P0 | Phase 4 / F-H7 | Shows terminal pipeline + figures + Phase 5B app if ready | Pending |
 | F-G6 | Defense slides (9 slides) | P0 | F-G1 | All slides present; rehearsed | Pending |
 | F-G7 | Q&A preparation | P1 | F-G6 | Five core questions answered | Pending |
 | F-G8 | Final README + housekeeping | P1 | F-G1 | Instructions current; logs complete | Pending |
@@ -876,6 +1031,8 @@ Use this table to: (a) sanity-check raw pulls, (b) validate monthly aggregation,
 | `tests/test_train_models.py` | Split boundaries, metric presence, coefficients, importances | Train dates < boundary; test ≥; metrics finite; coefficients align with OLS |
 | `tests/test_evaluate.py` | Evaluation inputs, figure set, manifest, report quality | 24 test rows; 7 figures exist; ≥150 dpi; manifest matches filenames |
 | `tests/test_dashboard.py` | Dashboard data loading, filtering, figures, page render | Cleaned 57 rows; 5 tabs; no AppTest exceptions |
+| `backend/tests/test_api.py` | FastAPI health, metadata, prediction, warnings, 422 paths | `/health` ok; predictions finite; missing feature returns 422 |
+| `frontend` build check | TypeScript strict and production build | `npm run build` passes; no `any` in prediction response |
 
 **Test conventions:**
 - No live network calls in tests (mock the HTTP layer or use a tiny fixture CSV).
@@ -962,10 +1119,12 @@ Document and verify:
 - [ ] Report has a data quality section (missing, aggregation, FX discrepancy, outliers).
 - [ ] Report has a limitations section (sample size, structural break, omitted variables).
 - [ ] Every data source cited with licence (CC BY 4.0; StatsGH + BoG/GSS).
-- [ ] Decision log complete for all mandatory decisions.
+- [ ] Decision log complete for all mandatory decisions, including the Phase 5B feature-contract decision.
 - [ ] Pipeline runs end-to-end from the terminal without opening a notebook.
-- [ ] `pytest -q` passes.
-- [ ] README lets a fresh user reproduce the pipeline.
+- [ ] `pytest -q` passes and the Phase 5B backend/API tests pass (if implemented).
+- [ ] Phase 5B frontend `npm run build` passes with TypeScript strict mode (if implemented).
+- [ ] Phase 5B loads saved models only; no retraining, no LLM, no invented data, no silent defaults.
+- [ ] README lets a fresh user reproduce the pipeline and, if implemented, run backend + frontend together.
 - [ ] Demo video (5 min) shows the pipeline running.
 - [ ] Defense slides complete and rehearsed.
 - [ ] One-sentence defense memorised.
@@ -978,6 +1137,7 @@ Document and verify:
 - [ ] `data/processed/cleaned_data.csv` and `data/processed/predictions.csv` present.
 - [ ] `reports/model_comparison.csv`, `reports/coefficients.csv`, `reports/importances.csv` present.
 - [ ] `reports/figures/fig1…fig3` (plus optional extras) present.
+- [ ] Phase 5B `backend/` and `frontend/` present, with `frontend/.env.example` and local run instructions (if implemented).
 - [ ] `reports/final_report.pdf` (or docx) present, 10–15 pages.
 - [ ] `reports/demo_video.mp4` present, ~5 minutes.
 - [ ] `reports/defense_slides.pdf` present.
@@ -1053,7 +1213,7 @@ Document and verify:
 - [ ] Which USD/GHS column (bid/ask/mid) is most consistent? (Phase 1–2)
 - [ ] Does policy rate need revision handling (e.g., corrected releases)? (Phase 2)
 - [ ] Should M2 growth be included or left optional? (Phase 2)
-- [ ] What MAE difference counts as "materially better" for the verdict? (Phase 4)
+- [x] What MAE difference counts as "materially better" for the verdict? (Phase 4) — resolved: at least 1.0 pp MAE or 20% relative MAE; recorded in `reports/phase4_evaluation_report.md`.
 - [ ] Is the optional dashboard worth the time given report progress? (Phase 5)
 
 ### Appendix D — Report figure caption template

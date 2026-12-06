@@ -1,9 +1,10 @@
-# Phase 5 — Optional Interactive Dashboard Report
+# Phase 5A — Streamlit Dashboard Prototype Report
 
 **Date:** 2026-11-30  
-**Status:** Phase 5 gate passed — the dashboard launches locally, reads saved Phase 3 artefacts, and does not replace or retrain the core pipeline.  
+**Status:** Phase 5A gate passed — the Streamlit prototype launches locally, reads saved Phase 3 artefacts, and does not replace or retrain the core pipeline.  
 **Tool:** Streamlit 1.67.0  
-**Entry point:** `src/dashboard.py`
+**Entry point:** `src/dashboard.py`  
+**Target implementation:** Phase 5B React/TypeScript + FastAPI is planned in `ROADMAP.md`; it is **not implemented yet** and is blocked on the 5B.0 contract/artefact gate.
 
 ---
 

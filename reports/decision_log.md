@@ -283,3 +283,30 @@ Append an entry whenever a methodological or tooling choice is made. Template:
 - Rationale: guarantees consistency with Phase 3/4 and keeps page loads fast and deterministic.
 - Consequences/limitations: if Phase 3 artefacts change, the dashboard updates automatically but its narrative must be rechecked; missing artefacts stop the page with an explicit error.
 - Affects: `src/dashboard.py`, `tests/test_dashboard.py`.
+
+## 2026-12-06 — Phase 5B contract: adapt to the existing four-feature models
+
+- Context: the Phase 5B brief assumed five features (`policy_rate`, `usd_ghs`, `usd_ghs_lag1`, `usd_ghs_lag3`, `inflation_lag1`), but the saved Phase 3 models were trained on four lag-only features (`policy_rate_lag1`, `usd_ghs_lag1`, `usd_ghs_lag3`, `inflation_lag1`).
+- Options considered: retrain a five-feature model; silently substitute current values for lagged features; adapt the API/UI to the existing four-feature model.
+- Chosen: adapt to the existing four-feature models. The API accepts three UI inputs (`policy_rate`, `usd_ghs`, `inflation_lag1`), maps them into `policy_rate_lag1`, `usd_ghs_lag1`, and `inflation_lag1`, and derives `usd_ghs_lag3` from `models/recent_fx.json` at `T-2`.
+- Rationale: preserves the “no retraining / no new models” rule, keeps the three-control UI, and keeps the backend consistent with the artefacts and metrics already reported.
+- Consequences/limitations: the brief’s five-feature wording is not the trained model contract; the deviation and mapping must be explicit in the API metadata, backend README, and report. Retraining remains an explicitly out-of-scope alternative.
+- Affects: `ROADMAP.md` Phase 5B; future `backend/model_loader.py`, `backend/main.py`, `models/model_metadata.json`, `README.md`.
+
+## 2026-12-06 — Phase 5B data files: generated from verified cleaned data
+
+- Context: `models/recent_fx.json` and `frontend/public/historical_inflation.json` were missing; the brief forbids invented or placeholder data.
+- Options considered: wait for user-supplied files; generate from the existing verified Phase 2 dataset; use synthetic values.
+- Chosen: generate both files from `data/processed/cleaned_data.csv` with a deterministic preparation script. `recent_fx.json` contains the last four monthly USD/GHS values, most recent last; `historical_inflation.json` contains `{date, value}` rows from the cleaned series.
+- Rationale: the values are traceable to the already-validated pipeline; no new data are invented; the files can be regenerated if the cleaned dataset changes.
+- Consequences/limitations: `models/recent_fx.json` is generated now. The frontend JSON is deliberately deferred because the frontend scaffold is not started; `backend/prepare_artefacts.py` will generate it when frontend work begins. Both are snapshots tied to the current cleaned dataset.
+- Affects: `backend/prepare_artefacts.py`, `models/recent_fx.json`, `frontend/public/historical_inflation.json`, `README.md`.
+
+## 2026-12-06 — Phase 5B artefact naming: loader accepts both names
+
+- Context: the brief expects `models/lr_model.joblib` and `models/rf_model.joblib`; the pipeline writes `models/linear_regression.joblib` and `models/random_forest.joblib`.
+- Options considered: rename the pipeline outputs; create duplicate aliases; make the loader resolve either naming convention.
+- Chosen: keep the existing filenames and have `model_loader.py` resolve the brief’s names first, then fall back to the existing names.
+- Rationale: avoids duplicate binaries and preserves Phase 3/4 reproducibility; the loader still fails clearly if neither file exists.
+- Consequences/limitations: the fallback must be documented and tested.
+- Affects: `backend/model_loader.py`, `backend/README.md`, `ROADMAP.md`.
