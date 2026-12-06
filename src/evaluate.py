@@ -287,7 +287,7 @@ def figure_3_correlation_heatmap(cleaned: pd.DataFrame, destination) -> None:
     fig.text(
         0.5,
         -0.04,
-        "Policy-rate and FX lags correlate at 0.81–0.92; VIF reaches 47.7.",
+        "Policy-rate and FX lags correlate at 0.79–0.92; VIF reaches 47.7.",
         ha="center",
         fontsize=8.5,
         color="#555555",

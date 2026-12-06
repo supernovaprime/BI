@@ -183,3 +183,6 @@ The machine-readable manifest is `reports/phase4_figure_manifest.csv`.
 - [x] Small-sample uncertainty is stated.
 - [x] “Materially better” is defined with a concrete threshold and MAE differences.
 - [x] `src/evaluate.py` consumes saved artefacts and does not retrain.
+- [x] `tests/test_evaluate.py` verifies the 24-row test coverage, cleaned-data columns, manifest completeness, and report-quality figure DPI/size. Phase 1–4 tests: **17 passed**; with the optional Phase 5 dashboard tests the current suite is **23 passed**.
+
+**Verification command:** `pytest -q` (from the project root, using `.venv/bin/python -m pytest -q`).

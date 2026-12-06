@@ -247,3 +247,39 @@ Append an entry whenever a methodological or tooling choice is made. Template:
 - Rationale: readability and comparability across figures; units are explicit; no chart is left without interpretation.
 - Consequences/limitations: figures are static PNGs (no interactivity) because Phase 4 is report-oriented; Phase 5 is optional.
 - Affects: `src/evaluate.py`, `reports/figures/`, `reports/phase4_evaluation_report.md`.
+
+## 2026-11-20 — Automated checks for evaluation outputs
+
+- Context: Phase 4 figures and inputs should not silently drift after Phase 3 changes.
+- Options considered: no automated checks; visual inspection only; tests for artefacts, manifest, figure existence, and DPI.
+- Chosen: `tests/test_evaluate.py` runs `evaluate.main()`, checks the 24-row test period, required cleaned columns, the seven-file manifest, figure file sizes, and PNG DPI ≥ 150.
+- Rationale: catches missing Phase 3 artefacts and broken figure exports before the report is assembled.
+- Consequences/limitations: the test regenerates figures, so it takes a few seconds; it checks structure and export quality, not aesthetic judgement.
+- Affects: `tests/test_evaluate.py`, `reports/phase4_evaluation_report.md`.
+
+## 2026-11-30 — Phase 5 tool: Streamlit
+
+- Context: Phase 5 is optional; it should add an interactive BI artefact without threatening the report timeline.
+- Options considered: Streamlit; Panel; no dashboard.
+- Chosen: Streamlit 1.67.0, entry point `src/dashboard.py`.
+- Rationale: shortest path from the existing pandas/Matplotlib artefacts to a local interactive page; no front-end code, database, or deployment; supports a full-page smoke test via `streamlit.testing.v1.AppTest`.
+- Consequences/limitations: Streamlit is an optional delivery layer, not a replacement for the report or pipeline; the dashboard runs locally only.
+- Affects: `src/dashboard.py`, `requirements.txt`, `README.md`, `tests/test_dashboard.py`.
+
+## 2026-11-30 — Phase 5 scope boundary
+
+- Context: dashboards invite scope creep.
+- Options considered: full app with auth/database/deployment; minimal local analytical dashboard.
+- Chosen: minimal local dashboard — date-range selector, macro trends, model-comparison table/chart, RF importance, test predictions, selected/prediction data downloads, and method/limitations notes. No auth, database, write-back, deployment, or retraining.
+- Rationale: satisfies the BI delivery goal while protecting Phase 6 time; all content is derived from already-verified Phase 2/3/4 artefacts.
+- Consequences/limitations: no persistent user state and no production hardening; the date selector filters the macro/export view, while model metrics remain on the fixed test period.
+- Affects: `src/dashboard.py`, `reports/phase5_dashboard_report.md`, `README.md`.
+
+## 2026-11-30 — Phase 5 reads saved artefacts only
+
+- Context: the dashboard must not produce numbers that disagree with the report.
+- Options considered: retrain inside the dashboard; load saved metrics/predictions/importances.
+- Chosen: load `cleaned_data.csv`, `predictions.csv`, `model_comparison.csv`, and `importances.csv`; no model fitting and no network calls.
+- Rationale: guarantees consistency with Phase 3/4 and keeps page loads fast and deterministic.
+- Consequences/limitations: if Phase 3 artefacts change, the dashboard updates automatically but its narrative must be rechecked; missing artefacts stop the page with an explicit error.
+- Affects: `src/dashboard.py`, `tests/test_dashboard.py`.

@@ -1,7 +1,7 @@
 # Ghana Macro-Financial Transmission BI Dashboard — ROADMAP
 
 **Version:** 2.0 (verbose, gap-complete scaffold)  
-**Status:** Phases 0–4 complete; Phase 5 optional, Phase 6 (report/demo/defense) next  
+**Status:** Phases 0–5 complete; Phase 6 (report/demo/defense) next  
 **Sources of truth:** `Project_Documentation.odt` (project charter) + `GUIDELINES.md` (implementation guide) + this roadmap (execution plan)  
 **Target project folder:** repository root `BI/BI` (environment + source docs already live here)  
 **Governing rule:** Do not skip phases. Do not build a downstream artefact before the phase that supplies its input. Every phase ends at a **gate**; do not cross the gate until all exit criteria are met and recorded.
@@ -533,22 +533,24 @@ For each figure write, in the report: **what it shows → why it looks that way 
 **Inputs:** `cleaned_data.csv`, metrics table, feature-importance data.
 
 **Tasks**
-- [ ] Choose Panel or Streamlit (pick one; justify briefly).
-- [ ] Build a date-range selector.
-- [ ] Show the three series (inflation, policy rate, USD/GHS) for the selected range.
-- [ ] Show the model comparison metrics table.
-- [ ] Show the RF feature-importance chart.
-- [ ] (Optional) Show actual-vs-predicted for the test period.
-- [ ] Add a short "How to run" note in README.
-- [ ] Keep scope minimal; no auth, no database, no deployment requirement.
+- [x] Choose Panel or Streamlit (pick one; justify briefly). — Streamlit 1.67.0; see Phase 5 report.
+- [x] Build a date-range selector. — sidebar date input, 2021-04 to 2025-12.
+- [x] Show the three series (inflation, policy rate, USD/GHS) for the selected range. — twin-axis macro chart.
+- [x] Show the model comparison metrics table. — styled HTML table plus MAE/RMSE chart.
+- [x] Show the RF feature-importance chart. — impurity and test-permutation panels.
+- [x] (Optional) Show actual-vs-predicted for the test period. — with optional persistence line.
+- [x] Add a short "How to run" note in README. — `streamlit run src/dashboard.py`.
+- [x] Keep scope minimal; no auth, no database, no deployment requirement. — local-only; scope documented.
 
 **Decisions to record**
-- Tool chosen and why.
-- Scope boundary (what was deliberately excluded).
+- Tool chosen and why. — Streamlit; recorded.
+- Scope boundary (what was deliberately excluded). — no auth/database/deployment/retraining; recorded.
 
 **Outputs**
-- A runnable dashboard script (e.g., `src/dashboard.py` or `app.py`).
-- README run instructions.
+- A runnable dashboard script (e.g., `src/dashboard.py` or `app.py`). — `src/dashboard.py`.
+- README run instructions. — added.
+- `reports/phase5_dashboard_report.md`. — added.
+- `tests/test_dashboard.py`. — added; 6 tests pass; full suite 23 passed.
 
 **Exit criteria (gate)**
 - Dashboard launches locally and renders all required elements.
@@ -714,11 +716,13 @@ Priorities: **P0 = blocking/core**, **P1 = required for full marks**, **P2 = enh
 ### Epic F — Optional Dashboard (Phase 5)
 | ID | Feature / Story | Pri | Depends | Acceptance criteria | Status |
 |---|---|---|---|---|---|
-| F-F1 | Tool selection + minimal app shell | P2 | F-E1–E3 | App launches locally | Pending |
-| F-F2 | Date-range filter over three series | P2 | F-F1 | Series update with range | Pending |
-| F-F3 | Metrics table panel | P2 | F-F1 | Displays both models' R²/MAE | Pending |
-| F-F4 | Feature-importance panel | P2 | F-F1 | Displays importance chart | Pending |
-| F-F5 | README run instructions | P2 | F-F1 | Documented launch command | Pending |
+| F-F1 | Tool selection + minimal app shell | P2 | F-E1–E3 | App launches locally | Done |
+| F-F2 | Date-range filter over three series | P2 | F-F1 | Series update with range | Done |
+| F-F3 | Metrics table panel | P2 | F-F1 | Displays both models' R²/MAE | Done |
+| F-F4 | Feature-importance panel | P2 | F-F1 | Displays importance chart | Done |
+| F-F5 | README run instructions | P2 | F-F1 | Documented launch command | Done |
+| F-F6 | Actual-vs-predicted view | P2 | F-F1 | Test predictions and errors visible | Done |
+| F-F7 | Dashboard tests and scope report | P2 | F-F1–F-F6 | `tests/test_dashboard.py` passes; report records scope | Done |
 
 ### Epic G — Documentation & Delivery (Phase 6)
 | ID | Feature / Story | Pri | Depends | Acceptance criteria | Status |
@@ -871,6 +875,7 @@ Use this table to: (a) sanity-check raw pulls, (b) validate monthly aggregation,
 | `tests/test_clean_features.py` | Lag correctness, no NaNs, monthly uniqueness, units | `lag1` at row t equals value at t−1; no NaNs in modelling columns; dates unique/sorted |
 | `tests/test_train_models.py` | Split boundaries, metric presence, coefficients, importances | Train dates < boundary; test ≥; metrics finite; coefficients align with OLS |
 | `tests/test_evaluate.py` | Evaluation inputs, figure set, manifest, report quality | 24 test rows; 7 figures exist; ≥150 dpi; manifest matches filenames |
+| `tests/test_dashboard.py` | Dashboard data loading, filtering, figures, page render | Cleaned 57 rows; 5 tabs; no AppTest exceptions |
 
 **Test conventions:**
 - No live network calls in tests (mock the HTTP layer or use a tiny fixture CSV).
@@ -969,7 +974,7 @@ Document and verify:
 
 ## 24. Submission Checklist
 
-- [ ] `src/` contains `config.py`, `pull_data.py`, `clean_features.py`, `train_models.py`, `evaluate.py`, `utils.py`.
+- [ ] `src/` contains `config.py`, `pull_data.py`, `clean_features.py`, `train_models.py`, `evaluate.py`, `dashboard.py`, `utils.py`.
 - [ ] `data/processed/cleaned_data.csv` and `data/processed/predictions.csv` present.
 - [ ] `reports/model_comparison.csv`, `reports/coefficients.csv`, `reports/importances.csv` present.
 - [ ] `reports/figures/fig1…fig3` (plus optional extras) present.

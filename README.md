@@ -48,6 +48,7 @@ Provenance and data-quality findings: `reports/data_source_log.md`, `reports/pha
 │   ├── clean_features.py
 │   ├── train_models.py
 │   ├── evaluate.py
+│   ├── dashboard.py
 │   └── utils.py
 ├── models/             # saved model files (optional)
 ├── reports/
@@ -69,7 +70,7 @@ pip install -r requirements.txt
 
 ## Running the pipeline
 
-Run stages in order from the repository root (scripts are populated as each phase is implemented):
+Run stages in order from the repository root:
 
 ```bash
 python src/pull_data.py        # fetch raw data from StatsGH into data/raw/
@@ -78,7 +79,17 @@ python src/train_models.py     # train both models, write metrics/predictions
 python src/evaluate.py         # generate figures and final evaluation
 ```
 
-The final pipeline must run end-to-end from the terminal without opening a notebook.
+The final pipeline runs end-to-end from the terminal without opening a notebook.
+
+## Dashboard (optional Phase 5)
+
+The optional interactive dashboard reads the saved Phase 3 artefacts; it does not retrain models.
+
+```bash
+.venv/bin/streamlit run src/dashboard.py
+```
+
+Then open the local URL printed by Streamlit (normally `http://localhost:8501`). The dashboard provides a date-range selector, macro trends, model comparison, RF importance, test predictions, downloadable data, and the method/limitations notes. Scope is deliberately local and minimal: no authentication, database, or deployment.
 
 ## Tests
 
@@ -93,9 +104,9 @@ pytest -q
 - `Project_Documentation.odt` — project charter
 - `reports/decision_log.md` — record of methodological decisions
 - `reports/data_source_log.md` — API provenance and access record
-- `reports/phase1_data_inspection.md`, `reports/phase2_cleaning_report.md`, `reports/phase3_model_report.md`, `reports/phase4_evaluation_report.md` — phase-level validation, results, and analytical narrative
+- `reports/phase1_data_inspection.md`, `reports/phase2_cleaning_report.md`, `reports/phase3_model_report.md`, `reports/phase4_evaluation_report.md`, `reports/phase5_dashboard_report.md` — phase-level validation, results, analytical narrative, and dashboard scope
 - `reports/figures/` — seven report-ready 200-dpi figures; `reports/phase4_figure_manifest.csv` lists them
 
 ## Status
 
-Phase 0 (environment and scaffold) complete; scaffold commit pending approval. Phase 1 (data acquisition) complete: policy rate, monthly CPI, and USD/GHS raw data obtained and documented. Phase 2 (cleaning and feature engineering) complete: `data/processed/cleaned_data.csv` has 57 monthly rows (2021-04 to 2025-12), no missing modelling values, and lag-only model features. Phase 3 (model training) complete: chronological train/test split, Linear Regression, Random Forest, persistence baseline, expanding-window CV, RF tuning, OLS diagnostics, sensitivity variants, and reproducible artefacts. On the holdout, Linear Regression (R² 0.720, MAE 2.684) beat the default Random Forest (R² -0.612, MAE 6.079), but persistence remained strongest (R² 0.932, MAE 1.267). Phase 4 (evaluation and visualisation) complete: seven 200-dpi figures, a figure manifest, and a full analytical narrative. The evidence does not support a material non-linear advantage in this sample; the linear model is the better of the two specified models, but persistence is the strongest benchmark. Next: Phase 5 (optional dashboard) or Phase 6 (report, demo, and defense).
+Phase 0 (environment and scaffold) complete. Phase 1 (data acquisition) complete: policy rate, monthly CPI, and USD/GHS raw data obtained and documented. Phase 2 (cleaning and feature engineering) complete: `data/processed/cleaned_data.csv` has 57 monthly rows (2021-04 to 2025-12), no missing modelling values, and lag-only model features. Phase 3 (model training) complete: chronological train/test split, Linear Regression, Random Forest, persistence baseline, expanding-window CV, RF tuning, OLS diagnostics, sensitivity variants, and reproducible artefacts. On the holdout, Linear Regression (R² 0.720, MAE 2.684) beat the default Random Forest (R² -0.612, MAE 6.079), but persistence remained strongest (R² 0.932, MAE 1.267). Phase 4 (evaluation and visualisation) complete: seven 200-dpi figures, a figure manifest, and a full analytical narrative. The evidence does not support a material non-linear advantage in this sample; the linear model is the better of the two specified models, but persistence is the strongest benchmark. Phase 5 (optional dashboard) complete: a local Streamlit dashboard consumes the saved artefacts and exposes the macro trends, model comparison, feature importance, test predictions, and data downloads. Next: Phase 6 (report, demo, and defense).
